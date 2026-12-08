@@ -25,6 +25,3 @@ services:
       # 1 olsaydı Cloudflare ucu alınırdı; hız sınırı herkesi aynı IP sayardı.
       - key: TRUSTED_PROXY_HOPS
         value: "2"
-      # İsteğe bağlı: Google AI Studio anahtarı. Boşsa tahminleri ağaç ve motor yapar.
-      - key: GEMINI_API_KEY
-        sync: false
