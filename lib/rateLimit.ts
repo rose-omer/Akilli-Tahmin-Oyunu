@@ -1,11 +1,11 @@
-import { createHash } from "node:crypto";
+import { sha256Hex } from "@/lib/webCrypto";
 import type { GameStore } from "@/lib/store/types";
 
 export const WINDOW_MS = 60_000;
 
 /** Ham IP saklanmaz; tuzlu SHA-256 özeti tutulur. */
-export function hashIp(ip: string, salt = ""): string {
-  return createHash("sha256").update(`${salt}:${ip}`).digest("hex");
+export function hashIp(ip: string, salt = ""): Promise<string> {
+  return sha256Hex(`${salt}:${ip}`);
 }
 
 /** Sabit pencere: dakikada `limit` istek. Sınır aşılırsa false. */
@@ -17,7 +17,7 @@ export async function allowRequest(input: {
   now: Date;
 }): Promise<boolean> {
   const windowStart = new Date(Math.floor(input.now.getTime() / WINDOW_MS) * WINDOW_MS);
-  const count = await input.store.hitRateLimit(hashIp(input.ip, input.salt), windowStart);
+  const count = await input.store.hitRateLimit(await hashIp(input.ip, input.salt), windowStart);
   return count <= input.limit;
 }
 

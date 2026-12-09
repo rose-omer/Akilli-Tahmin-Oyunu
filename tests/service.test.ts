@@ -173,7 +173,7 @@ describe("hız sınırı", () => {
     const hit = vi.spyOn(store, "hitRateLimit");
     const { service } = setup({ store });
     await service.nextStep({ steps: [] }, "203.0.113.7");
-    expect(hit.mock.calls[0][0]).toBe(hashIp("203.0.113.7", "tuz"));
+    expect(hit.mock.calls[0][0]).toBe(await hashIp("203.0.113.7", "tuz"));
     expect(hit.mock.calls[0][0]).not.toContain("203.0.113.7");
   });
 });
@@ -284,7 +284,7 @@ describe("geri bildirim ve öğrenme", () => {
     expect(r).toMatchObject({ ok: false, error: "invalid" });
   });
 
-  it("başka sırla imzalanan jeton geçmez", () => {
+  it("başka sırla imzalanan jeton geçmez", async () => {
     const claim = {
       mode: "tree" as const,
       steps: kurt.path,
@@ -292,9 +292,9 @@ describe("geri bildirim ve öğrenme", () => {
       source: "tree" as const,
     };
     const at = new Date();
-    const token = createGuessSigner("baska-sir-baska-sir").sign(claim, at);
-    expect(createGuessSigner("tuz").verify(claim, token, at)).toBe(false);
-    expect(createGuessSigner("baska-sir-baska-sir").verify(claim, token, at)).toBe(true);
+    const token = await createGuessSigner("baska-sir-baska-sir").sign(claim, at);
+    expect(await createGuessSigner("tuz").verify(claim, token, at)).toBe(false);
+    expect(await createGuessSigner("baska-sir-baska-sir").verify(claim, token, at)).toBe(true);
   });
 
   it("yeni varlık eşik dolmadan motoru etkilemez; ağaç varlıkları hemen etkiler", () => {

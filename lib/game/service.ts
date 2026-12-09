@@ -1,4 +1,3 @@
-import { createHash, randomUUID } from "node:crypto";
 import {
   buildKnowledge,
   decide,
@@ -21,6 +20,7 @@ import {
 } from "@/lib/schemas";
 import type { GameStore, Learned, SavedQuestion } from "@/lib/store/types";
 import { normalizeName } from "@/lib/text";
+import { sha256Hex } from "@/lib/webCrypto";
 import { guessPaths, walkTree, type Tree } from "@/lib/tree";
 import {
   MAX_QUESTIONS,
@@ -245,7 +245,7 @@ export function createGameService(deps: ServiceDeps) {
     ip: string,
     run: (requestId: string) => Promise<T>,
   ): Promise<ActionResult<T>> {
-    const requestId = randomUUID().slice(0, 8);
+    const requestId = crypto.randomUUID().slice(0, 8);
     try {
       const allowed = await allowRequest({
         store,
@@ -285,7 +285,10 @@ export function createGameService(deps: ServiceDeps) {
         // Tahmin, istemcinin gönderdiği adımlara bağlı imzalı jetonla döner.
         return {
           ...result,
-          token: signer.sign({ mode, steps, answer: result.answer, source: result.source }, now()),
+          token: await signer.sign(
+            { mode, steps, answer: result.answer, source: result.source },
+            now(),
+          ),
         };
       });
     },
@@ -300,7 +303,7 @@ export function createGameService(deps: ServiceDeps) {
           answer: data.guess,
           source: data.source,
         };
-        if (!signer.verify(claim, data.token, now())) {
+        if (!(await signer.verify(claim, data.token, now()))) {
           throw new InvalidInputError("Tahmin bu sunucudan gelmedi ya da süresi doldu.");
         }
         const m = await model();
@@ -340,7 +343,7 @@ export function createGameService(deps: ServiceDeps) {
               entity: data.answer,
               confusedWith: result.prediction,
             });
-            const id = `g_${createHash("sha256").update(normalizeName(text)).digest("hex").slice(0, 16)}`;
+            const id = `g_${(await sha256Hex(normalizeName(text))).slice(0, 16)}`;
             await store.addSuggestedQuestion({ id, text });
           } catch (error) {
             logError(requestId, error);
