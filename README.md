@@ -7,6 +7,8 @@ Bu proje, EMAR Proje şirketindeki stajım sırasında, Staj Sorumlum Sayın **M
 
 Aklından bir şey tut; oyun en çok 30 evet/hayır sorusunda bulmaya çalışır. Her oyundan öğrenir: kaydedilen cevaplar bir sonraki oyunun soru seçimini ve tahminini değiştirir.
 
+**Canlı demo:** https://rose-omer.github.io/Akilli-Tahmin-Oyunu/
+
 ## Ekran görüntüleri
 
 Görüntüler yerel bellekte tutulan soru ağacıyla alındı; veritabanı bağlı değil.
@@ -134,11 +136,22 @@ TEST_DATABASE_URL=$DATABASE_URL_UNPOOLED npm test
 
 - CI ikisini de `postgres:17` servisiyle koşar.
 
-## Canlı demo (Render)
+## Canlı demo (GitHub Pages)
 
-[![Render'a yükle](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/rose-omer/Akilli-Tahmin-Oyunu)
+Demo sunucusuzdur: oyun servisi ve motor tarayıcıda koşar.
 
-Demo veritabanısız, bellek modunda çalışır; sunucu yeniden başlayınca oyunlar silinir. Ayarlar `render.yaml` dosyasında; `GEMINI_API_KEY` isteğe bağlıdır.
+- Öğrenilenler ve istatistikler yalnız o tarayıcının localStorage'ında kalır; oyuncular arası ortak öğrenme yok.
+- Gemini, veritabanı ve `/yonetim` yok.
+- `main` dalına her push'ta `.github/workflows/pages.yml` yayınlar.
+- Yerelde aynı derleme:
+
+```bash
+PAGES_BUILD=1 npx next build
+node scripts/pages-postbuild.mjs
+node scripts/serve-pages.mjs 8246   # http://127.0.0.1:8246/Akilli-Tahmin-Oyunu/
+```
+
+`PAGES_BUILD=1` derlemesi yalnız `*.pages.tsx` rota dosyalarını alır ve `@/app/actions` yerine `lib/browser/actions.ts` kullanır.
 
 ## Dağıtım (Vercel + Neon)
 
@@ -150,12 +163,13 @@ Demo veritabanısız, bellek modunda çalışır; sunucu yeniden başlayınca oy
 
 ```
 app/                 sayfalar ve Server Action'lar (actions.ts)
-app/istatistik/      istatistik sayfası (Server Component)
+app/istatistik/      istatistik sayfası (Server Component; page.pages.tsx Pages sürümü)
 app/yonetim/         Gemini soru önerilerinin onay kuyruğu
 components/game/     oyun ekranları ve durum makinesi
 data/                soru ağacı (question-tree.json)
 lib/engine/          öğrenen motor: posterior.ts, infoGain.ts, knowledge.ts
-lib/game/            sunucu tarafı oyun servisi
+lib/game/            oyun servisi (sunucuda ve Pages sürümünde tarayıcıda)
+lib/browser/         Pages sürümü: tarayıcı eylemleri, localStorage deposu
 lib/store/           Prisma ve bellek depoları
 prisma/              şema ve migration'lar
 tests/, e2e/         Vitest ve Playwright testleri
