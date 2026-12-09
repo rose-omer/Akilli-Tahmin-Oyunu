@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Courier_Prime, Oswald } from "next/font/google";
 import Link from "next/link";
 import { SiteNav } from "@/components/SiteNav";
+import { SERVERLESS } from "@/lib/types";
 import "./globals.css";
 
 // next/font yazı tiplerini derlemede indirir ve uygulamayla birlikte sunar.
@@ -63,8 +64,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {children}
           </main>
           <footer className="mx-4 border-t border-line py-5 text-xs text-fg-muted sm:mx-8">
-            Oyunlar anonim kaydedilir. IP adresi yalnız tuzlu özet olarak, hız sınırı için kısa süre
-            saklanır.
+            {SERVERLESS
+              ? "Oyunlar yalnız bu tarayıcıda saklanır; hiçbir sunucuya gönderilmez."
+              : "Oyunlar anonim kaydedilir. IP adresi yalnız tuzlu özet olarak, hız sınırı için kısa süre saklanır."}
           </footer>
         </div>
       </body>
