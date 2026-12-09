@@ -134,6 +134,12 @@ TEST_DATABASE_URL=$DATABASE_URL_UNPOOLED npm test
 
 - CI ikisini de `postgres:17` servisiyle koşar.
 
+## Canlı demo (Render)
+
+[![Render'a yükle](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/rose-omer/Akilli-Tahmin-Oyunu)
+
+Demo veritabanısız, bellek modunda çalışır; sunucu yeniden başlayınca oyunlar silinir. Ayarlar `render.yaml` dosyasında; `GEMINI_API_KEY` isteğe bağlıdır.
+
 ## Dağıtım (Vercel + Neon)
 
 1. Vercel'de Neon entegrasyonunu ekle; `DATABASE_URL` ve `DATABASE_URL_UNPOOLED` gelir.

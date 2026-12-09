@@ -1,0 +1,27 @@
+# Render "Deploy to Render" şablonu: ücretsiz web servisi, veritabanısız (bellek modu).
+# DATABASE_URL tanımlı değil: oyunlar süreç belleğinde tutulur, yeniden başlatmada silinir.
+services:
+  - type: web
+    name: akilli-tahmin-oyunu
+    runtime: node
+    plan: free
+    # postinstall `prisma generate` çalıştırır; adres istemez.
+    buildCommand: npm ci && npm run build
+    # `next start` PORT değişkenini okur; Render PORT'u kendisi verir.
+    startCommand: npm start
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      # package.json engines ">=22.12"; .nvmrc ve CI ile aynı ana sürüm.
+      - key: NODE_VERSION
+        value: "24"
+      # IP özeti tuzu ve tahmin jetonu anahtarı. Bellek modunda zorunlu değil;
+      # sabit tutulunca yeniden başlatmadan önce verilen tahmin jetonları geçerli kalır.
+      - key: IP_HASH_SALT
+        generateValue: true
+      # Render'da istek önce Cloudflare'den, sonra Render proxy'sinden geçer.
+      # X-Forwarded-For "istemci, cloudflare-ucu" biçiminde gelir; Render proxy'si öğe eklemez.
+      # Kod sondan TRUSTED_PROXY_HOPS'uncu öğeyi alır: 2 => istemci IP'si.
+      # 1 olsaydı Cloudflare ucu alınırdı; hız sınırı herkesi aynı IP sayardı.
+      - key: TRUSTED_PROXY_HOPS
+        value: "2"
