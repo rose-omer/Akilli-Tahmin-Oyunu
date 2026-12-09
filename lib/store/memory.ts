@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import type { LearnedStat } from "@/lib/engine";
 import { displayName, normalizeName } from "@/lib/text";
 import type { GuessSource } from "@/lib/types";
@@ -27,13 +26,44 @@ export function weekStart(date: Date): Date {
   return d;
 }
 
+type MemoryQuestion = { id: string; text: string; approved: boolean; createdAt: Date };
+
+/** Deponun JSON'a yazılabilen hâli (tarayıcı sürümü localStorage'da saklar). */
+export type MemorySnapshot = {
+  games: (Omit<MemoryGame, "playedAt"> & { playedAt: string })[];
+  entities: [string, string][];
+  stats: [string, LearnedStat][];
+  questions: (Omit<MemoryQuestion, "createdAt"> & { createdAt: string })[];
+};
+
+export type MemoryStoreOptions = {
+  initial?: MemorySnapshot;
+  /** Her yazmadan sonra çağrılır. */
+  onChange?: (snapshot: MemorySnapshot) => void;
+};
+
 /** Süreç belleğinde çalışan depo. Sunucu yeniden başlayınca veri silinir. */
-export function createMemoryStore(): GameStore {
+export function createMemoryStore(options: MemoryStoreOptions = {}): GameStore {
+  const { initial, onChange } = options;
   const rate = new Map<string, number>();
-  const games: MemoryGame[] = [];
-  const entities = new Map<string, string>();
-  const stats = new Map<string, LearnedStat>();
-  const questions: { id: string; text: string; approved: boolean; createdAt: Date }[] = [];
+  const games: MemoryGame[] = (initial?.games ?? []).map((g) => ({
+    ...g,
+    playedAt: new Date(g.playedAt),
+  }));
+  const entities = new Map<string, string>(initial?.entities ?? []);
+  const stats = new Map<string, LearnedStat>(initial?.stats ?? []);
+  const questions: MemoryQuestion[] = (initial?.questions ?? []).map((q) => ({
+    ...q,
+    createdAt: new Date(q.createdAt),
+  }));
+
+  const changed = () =>
+    onChange?.({
+      games: games.map((g) => ({ ...g, playedAt: g.playedAt.toISOString() })),
+      entities: [...entities],
+      stats: [...stats],
+      questions: questions.map((q) => ({ ...q, createdAt: q.createdAt.toISOString() })),
+    });
 
   const learn = (name: string, saved: SavedQuestion[]) => {
     const key = normalizeName(name);
@@ -82,9 +112,10 @@ export function createMemoryStore(): GameStore {
     },
 
     async createGame(input) {
-      const id = randomUUID();
+      const id = crypto.randomUUID();
       const entityKey = input.correct ? learn(input.prediction, input.questions).key : null;
       games.push({ ...input, id, playedAt: new Date(), entityKey, userCorrectAnswer: null });
+      changed();
       return { id };
     },
 
@@ -96,12 +127,14 @@ export function createMemoryStore(): GameStore {
       const { key, created } = learn(answer, game.questions);
       game.userCorrectAnswer = displayName(answer);
       game.entityKey = key;
+      changed();
       return { status: "ok", prediction: game.prediction, entityCreated: created };
     },
 
     async addSuggestedQuestion(question) {
       if (!questions.some((q) => q.id === question.id)) {
         questions.push({ ...question, approved: false, createdAt: new Date() });
+        changed();
       }
     },
 
@@ -116,6 +149,7 @@ export function createMemoryStore(): GameStore {
       if (index < 0) return false;
       if (approve) questions[index].approved = true;
       else questions.splice(index, 1);
+      changed();
       return true;
     },
 
