@@ -37,5 +37,8 @@ export type NextStepResult = QuestionStep | GuessStep;
 
 export type ActionError = "invalid" | "rate_limited" | "server";
 
+/** GitHub Pages sürümü: sunucu, veritabanı ve Gemini yok; oyun tarayıcıda koşar. */
+export const SERVERLESS = process.env.NEXT_PUBLIC_SERVERLESS === "1";
+
 export type ActionResult<T> =
   { ok: true; data: T } | { ok: false; error: ActionError; requestId: string };

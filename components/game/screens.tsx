@@ -2,7 +2,7 @@ import Link from "next/link";
 import { useId, useState, type FormEvent, type ReactNode, type RefObject } from "react";
 import { Folder, SideHeading } from "@/components/Folder";
 import { EntityNameSchema } from "@/lib/schemas";
-import { MAX_QUESTIONS, type Answer, type GuessSource, type Mode } from "@/lib/types";
+import { MAX_QUESTIONS, SERVERLESS, type Answer, type GuessSource, type Mode } from "@/lib/types";
 import type { HistoryItem, Outcome, State } from "./state";
 import { Button, Kbd, Tally } from "./ui";
 
@@ -75,8 +75,12 @@ const LEARNING_STEPS: ReactNode[] = [
       IG(q) = H(p) − Σ<sub>a</sub> P(a) · H(p | a)
     </span>
   </>,
-  "Bir aday yüzde 60’ı geçince tahmin ederim. Adaylar zayıf kalırsa Gemini’ye cevaplarını ve ilk beş adayı gönderirim.",
-  "Oyun bitince cevapların doğru varlığın sayaçlarına eklenir. Sonraki oyun bu veriyle başlar.",
+  SERVERLESS
+    ? "Bir aday yüzde 60’ı geçince tahmin ederim. Adaylar zayıf kalırsa en olası adayı söylerim."
+    : "Bir aday yüzde 60’ı geçince tahmin ederim. Adaylar zayıf kalırsa Gemini’ye cevaplarını ve ilk beş adayı gönderirim.",
+  SERVERLESS
+    ? "Oyun bitince cevapların doğru varlığın sayaçlarına eklenir. Sayaçlar yalnız bu tarayıcıda saklanır; sonraki oyun bu veriyle başlar."
+    : "Oyun bitince cevapların doğru varlığın sayaçlarına eklenir. Sonraki oyun bu veriyle başlar.",
 ];
 
 export function HowItLearns() {

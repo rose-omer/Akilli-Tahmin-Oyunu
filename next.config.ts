@@ -10,6 +10,7 @@ const pagesConfig: NextConfig = {
   trailingSlash: true,
   pageExtensions: ["pages.tsx"],
   images: { unoptimized: true },
+  env: { NEXT_PUBLIC_SERVERLESS: "1" },
   turbopack: {
     resolveAlias: { "@/app/actions": "./lib/browser/actions.ts" },
   },
